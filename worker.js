@@ -22,9 +22,9 @@ export default {
     if (request.method !== "POST") return json({ error: "Use POST" }, 405);
     if (!env.AI) return json({ error: "Workers AI binding named AI is missing." }, 503);
     if (!env.APP_SECRET) return json({ error: "APP_SECRET secret is not configured." }, 503);
-
-    const auth = request.headers.get("Authorization") || "";
-    if (auth !== `Bearer ${env.APP_SECRET}`) return json({ error: "مفتاح الوصول غير صحيح." }, 401);
+    if (request.headers.get("Authorization") !== `Bearer ${env.APP_SECRET}`) {
+      return json({ error: "مفتاح الوصول غير صحيح." }, 401);
+    }
 
     let body;
     try {
@@ -38,12 +38,13 @@ export default {
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 14) {
       return json({ error: "عدد الرسائل غير صالح." }, 400);
     }
-    const messages = body.messages.map(m => {
+    const messages = [];
+    for (const m of body.messages) {
       if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string") {
-        throw new Error("رسالة غير صالحة");
+        return json({ error: "رسالة غير صالحة." }, 400);
       }
-      return { role: m.role, content: m.content.slice(0, 5000) };
-    });
+      messages.push({ role: m.role, content: m.content.slice(0, 5000) });
+    }
 
     try {
       const result = await env.AI.run(MODEL, {
