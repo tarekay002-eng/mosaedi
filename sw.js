@@ -1,4 +1,4 @@
-const CACHE="mosaedi-static-v2";
+const CACHE="mosaedi-static-v3";
 const FILES=["./","./index.html","./styles.css","./app-v2.js","./manifest.webmanifest"];
 
 self.addEventListener("install",event=>{
