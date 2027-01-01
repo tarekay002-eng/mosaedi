@@ -56,6 +56,26 @@ function renderProjects(){
 $("addProject").onclick=()=>{const name=prompt("اسم المشروع الجديد:");if(!name?.trim())return;const description=prompt("وصف مختصر (اختياري):")||"";state.projects.push({name:name.trim(),description,at:Date.now()});save();renderProjects();toast("تم إنشاء المشروع محلياً.");};
 function renderFiles(){const box=$("fileList");box.innerHTML="";state.files.forEach(f=>{const row=document.createElement("div");row.className="file-row";row.innerHTML='<span>▤</span><span>'+escapeHtml(f.name)+'</span><small>'+(f.size/1024).toFixed(1)+' KB</small>';box.appendChild(row);});$("filesEmpty").style.display=state.files.length?"none":"block";}
 $("clearData").onclick=()=>{if(confirm("متأكد أنك تريد حذف كل المحادثات والمشاريع وسجل الملفات من هذا الجهاز؟")){localStorage.removeItem(DBKEY);state={messages:[],projects:[],files:[]};renderMessages();renderProjects();renderFiles();toast("تم مسح البيانات المحلية.");}};
+const checkConnection=$("checkConnection");
+if(checkConnection){
+  checkConnection.onclick=async()=>{
+    const status=$("connectionStatus");
+    checkConnection.disabled=true;
+    status.textContent="جارٍ فحص الخادم…";
+    try{
+      const response=await fetch("https://mosaedi-ai.tarekay002.workers.dev/health",{method:"GET",cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error||("HTTP "+response.status));
+      status.textContent=data.status==="online"
+        ? "الخادم وصل بنجاح. الذكاء الاصطناعي: "+(data.ai_binding?"إعداد النموذج موجود":"إعداد النموذج ناقص")+"؛ APP_SECRET: "+(data.app_secret_configured?"موجود على الخادم":"غير مضبوط على الخادم")
+        : "وصلنا إلى الخادم لكن حالته غير متوقعة.";
+    }catch(error){
+      status.textContent="تعذر الوصول إلى الخادم: "+error.message;
+    }finally{
+      checkConnection.disabled=false;
+    }
+  };
+}
 const secretInput=$("workerSecret"); if(secretInput){secretInput.value=localStorage.getItem("mosaedi_worker_secret")||"";$("saveWorkerSecret").onclick=()=>{const v=secretInput.value.trim();if(!v){localStorage.removeItem("mosaedi_worker_secret");$("workerSecretStatus").textContent="تم مسح المفتاح من هذا الجهاز.";return;}localStorage.setItem("mosaedi_worker_secret",v);$("workerSecretStatus").textContent="تم حفظ المفتاح محلياً على هذا الجهاز.";toast("تم حفظ مفتاح الوصول.");};}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderMessages();renderProjects();renderFiles();
