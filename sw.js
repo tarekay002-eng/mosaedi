@@ -1,5 +1,5 @@
 const CACHE="mosaedi-static-v2";
-const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest"];
+const FILES=["./","./index.html","./styles.css","./app-v2.js","./manifest.webmanifest"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(
@@ -21,7 +21,7 @@ self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET") return;
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin) return;
-  if(url.pathname.endsWith("/app.js")||url.pathname.endsWith("/index.html")||url.pathname.endsWith("/styles.css")){
+  if((url.pathname.endsWith("/app.js")||url.pathname.endsWith("/app-v2.js"))||url.pathname.endsWith("/index.html")||url.pathname.endsWith("/styles.css")){
     event.respondWith(fetch(event.request,{cache:"no-store"}).then(response=>{
       if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
       return response;
