@@ -2,7 +2,7 @@ const ALLOWED_ORIGIN = "https://tarekay002-eng.github.io";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const cors = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Vary": "Origin"
 };
@@ -19,7 +19,16 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (origin !== ALLOWED_ORIGIN) return new Response("Forbidden origin", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method !== "POST") return json({ error: "Use POST" }, 405);
+    if (request.method === "GET" && new URL(request.url).pathname === "/health") {
+      return json({
+        service: "mosaedi-ai",
+        status: "online",
+        ai_binding: Boolean(env.AI),
+        app_secret_configured: Boolean(env.APP_SECRET),
+        model: MODEL
+      });
+    }
+    if (request.method !== "POST") return json({ error: "Use POST or GET /health" }, 405);
     if (!env.AI) return json({ error: "Workers AI binding named AI is missing." }, 503);
     if (!env.APP_SECRET) return json({ error: "APP_SECRET secret is not configured." }, 503);
     if (request.headers.get("Authorization") !== `Bearer ${env.APP_SECRET}`) {
