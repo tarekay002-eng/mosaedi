@@ -61,7 +61,8 @@
         <div class="section-head"><div><p class="eyebrow">التخصيص والأمان</p><h1>الإعدادات</h1><p class="muted">إعدادات النسخة الأولية.</p></div></div>
         <div class="settings-card"><div><strong>وضع التخزين</strong><p>محلي على هذا الجهاز فقط. المزامنة السحابية غير مفعّلة بعد.</p></div><span class="pill">محلي</span></div>
         <div class="settings-card"><div><strong>سياسة الموافقات</strong><p>أي تكامل مستقبلي سيطلب موافقتك قبل إرسال بيانات أو تنفيذ إجراء حساس.</p></div><span class="pill green">موافقة مطلوبة</span></div>
-        <div class="settings-card"><div><strong>مزودو الذكاء الاصطناعي</strong><p>لم يتم ربط أي مزود. سنضيف فقط خيارات مجانية أو محلية بعد اختبار حدودها وشروطها.</p></div><span class="pill">غير متصل</span></div>
+        <div class="settings-card"><div><strong>مزودو الذكاء الاصطناعي</strong><p>Cloudflare Workers AI — نموذج GLM-4.7-Flash ضمن حدود الخطة المجانية.</p></div><span class="pill">بانتظار الإعداد</span></div>
+        <div class="settings-card"><div style="width:100%"><strong>مفتاح الوصول إلى خادم مساعدي</strong><p>أدخل نفس السر الذي ستضيفه في Cloudflare باسم APP_SECRET. لا تضعه في GitHub.</p><input id="workerSecret" type="password" autocomplete="off" placeholder="الصق مفتاح الوصول هنا" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #64748b;background:transparent;color:inherit"><button class="primary-btn" id="saveWorkerSecret" style="margin-top:10px">حفظ المفتاح على هذا الجهاز</button><small id="workerSecretStatus" style="display:block;margin-top:8px">المفتاح لا يغادر هذا الجهاز إلا عند إرسال طلب إلى خادمك.</small></div></div>
         <div class="settings-card danger-card"><div><strong>مسح بيانات هذا الجهاز</strong><p>يحذف المحادثات والمشاريع والملفات المحفوظة محلياً.</p></div><button class="danger-btn" id="clearData">مسح البيانات</button></div>
         <div class="version-note">مساعدي · MVP 0.1.0 · مصمم للعمل على الشاشات الصغيرة وAndroid 9+</div>
       </section>
