@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="مساعدي — مساحة عمل ذكية لإدارة المحادثات والمشاريع والملفات">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>مساعدي</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">م</div><div><strong>مساعدي</strong><small>مساحة عملك الذكية</small></div></div>
+      <button class="new-chat" id="newChat">＋ محادثة جديدة</button>
+      <div class="nav-label">مساحة العمل</div>
+      <button class="nav-item active" data-view="chat">◉ المحادثة</button>
+      <button class="nav-item" data-view="projects">▦ المشاريع</button>
+      <button class="nav-item" data-view="files">▤ ملفاتي</button>
+      <button class="nav-item" data-view="settings">⚙ الإعدادات</button>
+      <div class="sidebar-bottom"><span class="status-dot"></span> النسخة المحلية التجريبية <small>لا يوجد اتصال بخادم بعد</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="القائمة">☰</button>
+        <div><strong id="pageTitle">المحادثة</strong><small id="pageSubtitle">فكّر، خطّط، وابدأ مشروعك</small></div>
+        <div class="top-actions"><span class="free-tag">مجاني</span><button class="avatar" title="مساعدي">م</button></div>
+      </header>
+      <section class="view active" id="chatView">
+        <div class="chat-wrap">
+          <div class="welcome" id="welcome">
+            <div class="glow-orb">✦</div><p class="eyebrow">أهلاً بك في مساحة عملك</p>
+            <h1>شو بدنا ننجز اليوم؟</h1>
+            <p class="muted">اكتب فكرتك أو أرفق ملفاً. هذه النسخة تحفظ بياناتك على هذا الجهاز فقط.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="ساعدني أخطط لتطبيق جديد خطوة بخطوة">✧ خطط لتطبيق جديد</button>
+              <button class="suggestion" data-prompt="حلل لي هذا الملف واشرح محتواه">▤ حلّل ملفاً</button>
+              <button class="suggestion" data-prompt="أنشئ خطة عمل لمشروعي">⌘ نظّم مشروعاً</button>
+            </div>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="composer"><div class="attachment-list" id="attachmentList"></div>
+            <textarea id="messageInput" rows="1" placeholder="اكتب أمرك أو فكرتك..." aria-label="اكتب رسالتك"></textarea>
+            <div class="composer-tools"><label class="attach-btn" for="fileInput">＋ <span>إرفاق</span></label>
+              <input id="fileInput" type="file" multiple hidden><span class="composer-hint">Enter للإرسال · Shift+Enter لسطر جديد</span>
+              <button class="send-btn" id="sendBtn">إرسال ↑</button></div>
+          </div>
+          <p class="disclaimer">حالياً يعمل كدفتر محادثة محلي؛ لم يتم توصيل نموذج ذكاء اصطناعي بعد.</p>
+        </div>
+      </section>
+      <section class="view" id="projectsView">
+        <div class="section-head"><div><p class="eyebrow">إدارة العمل</p><h1>مشاريعي</h1><p class="muted">احتفظ بأفكارك ومهامك في مكان واحد.</p></div><button class="primary-btn" id="addProject">＋ مشروع جديد</button></div>
+        <div class="project-grid" id="projectGrid"></div><div class="empty-state" id="projectEmpty">ما عندك مشاريع بعد. أنشئ أول مشروع وابدأ بتنظيم أفكارك.</div>
+      </section>
+      <section class="view" id="filesView">
+        <div class="section-head"><div><p class="eyebrow">مرفقاتك</p><h1>ملفاتي</h1><p class="muted">الملفات التي أرفقتها في هذه الجلسة محفوظة محلياً.</p></div><label class="primary-btn" for="filesPageInput">＋ إضافة ملفات</label><input id="filesPageInput" type="file" multiple hidden></div>
+        <div class="file-list" id="fileList"></div><div class="empty-state" id="filesEmpty">لم تضف أي ملفات بعد.</div>
+      </section>
+      <section class="view" id="settingsView">
+        <div class="section-head"><div><p class="eyebrow">التخصيص والأمان</p><h1>الإعدادات</h1><p class="muted">إعدادات النسخة الأولية.</p></div></div>
+        <div class="settings-card"><div><strong>وضع التخزين</strong><p>محلي على هذا الجهاز فقط. المزامنة السحابية غير مفعّلة بعد.</p></div><span class="pill">محلي</span></div>
+        <div class="settings-card"><div><strong>سياسة الموافقات</strong><p>أي تكامل مستقبلي سيطلب موافقتك قبل إرسال بيانات أو تنفيذ إجراء حساس.</p></div><span class="pill green">موافقة مطلوبة</span></div>
+        <div class="settings-card"><div><strong>مزودو الذكاء الاصطناعي</strong><p>لم يتم ربط أي مزود. سنضيف فقط خيارات مجانية أو محلية بعد اختبار حدودها وشروطها.</p></div><span class="pill">غير متصل</span></div>
+        <div class="settings-card danger-card"><div><strong>مسح بيانات هذا الجهاز</strong><p>يحذف المحادثات والمشاريع والملفات المحفوظة محلياً.</p></div><button class="danger-btn" id="clearData">مسح البيانات</button></div>
+        <div class="version-note">مساعدي · MVP 0.1.0 · مصمم للعمل على الشاشات الصغيرة وAndroid 9+</div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div><script src="app.js"></script>
+</body>
+</html>
