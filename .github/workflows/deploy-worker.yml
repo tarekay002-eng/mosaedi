@@ -1,5 +1,6 @@
 name: Deploy Mosaedi AI Worker
 
+# Trigger deployment after repository secrets are configured.
 on:
   push:
     branches:
