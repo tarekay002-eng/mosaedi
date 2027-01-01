@@ -22,9 +22,20 @@ function renderMessages(){
     box.appendChild(el);});
   box.scrollTop=box.scrollHeight; $("welcome").style.display=state.messages.length?"none":"block";
 }
-function addMessage(text,files=[]){state.messages.push({role:"user",text,files,at:Date.now()});save();renderMessages();
-  const reply="وصل طلبك وتم حفظه في هذه النسخة المحلية. حالياً لا يوجد نموذج ذكاء اصطناعي متصل، لذلك لن أدّعي أنني نفّذت المهمة. الخطوة التالية هي تجهيز اتصال مجاني أو محلي آمن ثم تفعيل التنفيذ الحقيقي.";
-  state.messages.push({role:"assistant",text:reply,at:Date.now()});save();renderMessages();}
+async function addMessage(text,files=[]){
+  state.messages.push({role:"user",text,files,at:Date.now()});save();renderMessages();
+  const secret=localStorage.getItem("mosaedi_worker_secret")||"";
+  if(!secret){state.messages.push({role:"assistant",text:"الاتصال لم يكتمل بعد. افتح الإعدادات وأدخل مفتاح الوصول الذي ستنشئه في Cloudflare بعد إعداد الخادم.",at:Date.now()});save();renderMessages();return;}
+  const send=$("sendBtn"); send.disabled=true; send.textContent="جارٍ التفكير…";
+  try{
+    const history=state.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-14).map(m=>({role:m.role,content:m.text}));
+    const res=await fetch("https://mosaedi-ai.tarekay002.workers.dev",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+secret},body:JSON.stringify({messages:history})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||("HTTP "+res.status));
+    state.messages.push({role:"assistant",text:data.reply||"لم يصل رد مفهوم من النموذج.",at:Date.now()});
+  }catch(err){state.messages.push({role:"assistant",text:"تعذر الاتصال بالذكاء الاصطناعي: "+err.message,at:Date.now()});}
+  finally{send.disabled=false;send.textContent="إرسال ↑";save();renderMessages();}
+}
 function stageFiles(fileList){
   [...fileList].forEach(f=>{state.files.push({name:f.name,size:f.size,type:f.type||"ملف",at:Date.now()});pendingFiles.push(f.name);});
   save();renderAttachments();renderFiles();toast("تم تسجيل أسماء الملفات محلياً. النسخة الحالية لا ترفع محتواها إلى خادم.");
@@ -45,5 +56,6 @@ function renderProjects(){
 $("addProject").onclick=()=>{const name=prompt("اسم المشروع الجديد:");if(!name?.trim())return;const description=prompt("وصف مختصر (اختياري):")||"";state.projects.push({name:name.trim(),description,at:Date.now()});save();renderProjects();toast("تم إنشاء المشروع محلياً.");};
 function renderFiles(){const box=$("fileList");box.innerHTML="";state.files.forEach(f=>{const row=document.createElement("div");row.className="file-row";row.innerHTML='<span>▤</span><span>'+escapeHtml(f.name)+'</span><small>'+(f.size/1024).toFixed(1)+' KB</small>';box.appendChild(row);});$("filesEmpty").style.display=state.files.length?"none":"block";}
 $("clearData").onclick=()=>{if(confirm("متأكد أنك تريد حذف كل المحادثات والمشاريع وسجل الملفات من هذا الجهاز؟")){localStorage.removeItem(DBKEY);state={messages:[],projects:[],files:[]};renderMessages();renderProjects();renderFiles();toast("تم مسح البيانات المحلية.");}};
+const secretInput=$("workerSecret"); if(secretInput){secretInput.value=localStorage.getItem("mosaedi_worker_secret")||"";$("saveWorkerSecret").onclick=()=>{const v=secretInput.value.trim();if(!v){localStorage.removeItem("mosaedi_worker_secret");$("workerSecretStatus").textContent="تم مسح المفتاح من هذا الجهاز.";return;}localStorage.setItem("mosaedi_worker_secret",v);$("workerSecretStatus").textContent="تم حفظ المفتاح محلياً على هذا الجهاز.";toast("تم حفظ مفتاح الوصول.");};}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderMessages();renderProjects();renderFiles();
